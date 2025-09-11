@@ -1,26 +1,46 @@
-import { Controller, Get, Post, Body, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Request } from '@nestjs/common';
 import { CarsService } from './cars.service';
-import { CreateCarDto } from './dto/cars.dto';
+import { CreateCarDto, ReserveCarDto } from './dto/cars.dto';
 import { Car } from './models/cars.models';
-import path from 'path';
-import { filter } from 'rxjs';
-import { ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { JwtAuthGuard } from 'src/auth/guard/LocalGuard';
+
 
 @Controller('cars')
 export class CarsController {
   constructor(private readonly carsService: CarsService) {}
-
+  
+  // Devo colocar o user como criando do carro
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Cria um novo carro' })
+  @ApiBearerAuth()
   @Post()
-  async create(@Body() createCarDto: CreateCarDto): Promise<Car> {
-    return this.carsService.create(createCarDto);
+  async create(@Body() createCarDto: CreateCarDto,  @Request() req: any): Promise<Car> {
+    return this.carsService.create(createCarDto, req.user.id);
   }
 
+
+  // Rota para fazer a reservar
+  @ApiOperation({ summary: 'Reserva este carro para usuario no JWT' })
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Post()
+  async reserveCardDTO(@Body() reserverCarDto: ReserveCarDto, @Request() req: any): Promise<Car> {
+    return this.carsService.reserveCardDto(reserverCarDto, req.user.id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lista todos os carros' })
   @Get()
   async findAll(): Promise<Car[]> {
     return this.carsService.findAll();
   }
 
   
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Filtra carros pelos campos' })
   @Get('filter')
   @ApiQuery({ name: 'nome', required: false, type: String })
   @ApiQuery({ name: 'tipo_modelo', required: false, type: String })
@@ -33,13 +53,11 @@ export class CarsController {
     return this.carsService.filter(filters);
   }
   
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.carsService.findOne(id);
-  }
-
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Deleta um carro pelo ID' })
   async remove(@Param('id') id: string){
     return this.carsService.remove(id);
   }

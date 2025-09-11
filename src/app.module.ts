@@ -6,12 +6,18 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CarsModule } from './cars/cars.module';
 import { UsersModule } from './user/users.module';
 import { AuthModule } from './auth/auth.module';
+import { JwtModule } from '@nestjs/jwt';
+import { jwtConstants } from './auth/jwtConst';
 
 @Module({
   imports: [
     AuthModule,
     UsersModule,
     CarsModule,
+     JwtModule.register({
+      secret: jwtConstants.secret,
+      signOptions: { expiresIn: '5d' },
+    }), 
     ConfigModule.forRoot({ isGlobal: true }), // Carrega .env
     MongooseModule.forRootAsync({
       imports: [ConfigModule],

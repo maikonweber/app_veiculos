@@ -14,7 +14,7 @@ async function bootstrap() {
     .addBearerAuth() // se quiser usar autenticação JWT
     .build();
 
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));
+  app.useGlobalPipes(new ValidationPipe({ whitelist: false, forbidNonWhitelisted: true }));
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
 

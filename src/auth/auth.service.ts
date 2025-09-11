@@ -29,6 +29,12 @@ export class AuthService {
       .slice(0, rounds);
   }
 
+  asyncFindUser(username: string): Promise<User | any> {
+    return this.userModel.findOne({
+      username: username,
+    });
+  } 
+
   hasher(password: string, salt: string) {
     if (salt == '') {
       salt = this.generateSalt(12);
@@ -46,7 +52,7 @@ export class AuthService {
   
 
  async loginInJob(username: string, password: string) {
-  // Busca o usuário pelo username
+
   const user = await this.userModel.findOne({ username }).exec();
 
   if (!user) {
@@ -56,10 +62,10 @@ export class AuthService {
     );
   }
 
-  // Recalcula o hash usando a senha enviada e o salt do banco
+ 
   const hash = this.hasher(password, user.salt);
 
-  // Compara o hash gerado com o hash armazenado
+  
   if (hash.hashedpassword !== user.password) {
     throw new HttpException(
       'Usuário ou senha inválidos',
@@ -70,7 +76,7 @@ export class AuthService {
   // Gera o JWT
   const accessToken: string = await this.jwtService.signAsync(user.toJSON());
 
-  return { accessToken };
+  return accessToken;
 }
 
 }

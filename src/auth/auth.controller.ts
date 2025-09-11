@@ -18,15 +18,6 @@ class LoginDTO {
   password: string;
 }
 
-class EmailDTO {
-  @ApiProperty()
-  email: string;
-}
-
-class UpdatePasswordDTO {
-  @ApiProperty()
-  password: string;
-}
 
 @ApiTags('Authorization')
 @Controller('auth')

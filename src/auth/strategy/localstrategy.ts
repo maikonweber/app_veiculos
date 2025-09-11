@@ -18,29 +18,25 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     }
 
     async validate(payload: any): Promise<any> {
-        const { id } = payload;
-        console.log('Payload ID:', id); // Log the payload to see its structure
-        // const account = await this.prismaService.users.findFirstOrThrow({
-        //     where: {
-        //         id: id
-        //     }
-        // })
+        console.log('Validating JWT payload:', payload);
+        const { _id, username } = payload;
+        console.log('Payload ID:',
+        ); // Log the payload to see its structure
+        const account = await this.authService.asyncFindUser(username);
+        if (account) {
+            return { ...account.toObject(), iat: payload.iat, exp: payload.exp };
+        }
         
-        // if (account) {
-        //     // Retornar o usuário completo com todas as propriedades necessárias
-        //     return {
-        //         id: account.id,
-        //         username: account.username,
-        //         name: account.name,
-        //         email: account.email,
-        //         permission: account.permission,
-        //         isAdmin: account.is_admin,
-        //         iat: payload.iat,
-        //         exp: payload.exp,
-        //         tenant_id: account.tenant_id,
-        //         full_user: account
-        //     };
-        // }
-        throw new UnauthorizedException('Invalid user or usecase');
+        if(!account) {
+            this.logger.warn(`User not found: ${username}`);
+            throw new UnauthorizedException('User not found');
+        }
+
+        return {
+            id: account.id,
+            username: account.username,
+            name: account.name,
+            
+        }
     }
 }

@@ -8,6 +8,18 @@ import {
   IsUrl 
 } from 'class-validator';
 
+export class ReserveCarDto {
+  @ApiProperty({ example: '2024-12-31' })
+  @IsString()
+  @IsNotEmpty({ message: 'A data de início não pode ser vazia' })
+  startDate: string;
+
+  @ApiProperty({ example: '2025-01-07' })
+  @IsString()
+  @IsNotEmpty({ message: 'A data de término não pode ser vazia' })
+  endDate: string;
+}
+
 export class CreateCarDto {
   @ApiProperty({ example: 'Fusca' })
   @IsString()
@@ -40,4 +52,6 @@ export class CreateCarDto {
   @IsString()
   @IsUrl({}, { message: 'A URL deve ser válida' })
   url: string;
+
+  createdBy?: string; // ID do usuário que reservou o carro
 }

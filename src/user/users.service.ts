@@ -14,9 +14,13 @@ export class UsersService {
 
   // Lista todos os usuários, ou filtra por nome
   async findAll(name?: string): Promise<User[]> {
-    const filter = name ? { name: { $regex: name, $options: 'i' } } : {};
-    return this.userModel.find(filter).exec();
-  }
+  const filter = name ? { name: { $regex: name, $options: 'i' } } : {};
+
+  return this.userModel
+    .find(filter)
+    .select('-password -salt -__v') // remove campos sensíveis
+    .exec();
+}
 
   // Busca um usuário pelo ID
   async findOne(id: string): Promise<User> {

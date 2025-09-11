@@ -1,14 +1,17 @@
-import { Controller, Get, Post, Body, Param, Delete, Query } from '@nestjs/common';
-import { ApiTags, ApiQuery, ApiOperation } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Patch } from '@nestjs/common';
+import { ApiTags, ApiQuery, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/users.dto'; // crie este DTO
 import { UsersService } from './users.service'; // crie o service
+import { Request } from '@nestjs/common';
+import { JwtAuthGuard } from 'src/auth/guard/LocalGuard';
 
 @ApiTags('users')
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-
-  // GET /users?name=Fulano
+  
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @Get()
   @ApiOperation({ summary: 'Lista todos os usuários ou filtra por query' })
   @ApiQuery({ name: 'name', required: false, type: String })
@@ -16,21 +19,35 @@ export class UsersController {
     return this.usersService.findAll(name);
   }
 
-  // GET /users/:id
-  @Get(':id')
-  @ApiOperation({ summary: 'Busca usuário pelo ID' })
-  async findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  @Get('validate')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Busca o usuário autenticado' })
+  async findOne(@Request() req: any) {
+    console.log(req)
+    return req.user;
   }
 
-  // POST /users
+  @Patch()
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Busca o usuário autenticado' })  @ApiOperation({ summary: 'Busca o usuário autenticado e fazer alteração' })
+  async findUserAndChange( req: any) {
+    return req.user;
+  }
+
+  
+
   @Post()
+  
   @ApiOperation({ summary: 'Cria um novo usuário' })
   async create(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);
   }
 
-  // DELETE /users/:id
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @Delete(':id')
   @ApiOperation({ summary: 'Deleta um usuário pelo ID' })
   async remove(@Param('id') id: string) {

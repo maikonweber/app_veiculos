@@ -6,7 +6,7 @@ export type UserDocument = User & Document;
 @Schema({ timestamps: true })
 export class User {
   @Prop({ required: true })
-  nome: string;
+  name: string;
 
   @Prop({ required: true, unique: true })
   username: string;

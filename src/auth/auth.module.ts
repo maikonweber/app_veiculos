@@ -5,6 +5,9 @@ import { jwtConstants } from './jwtConst';
 import { AuthController } from './auth.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from 'src/user/models/users.models';
+import { Passport } from 'passport';
+import { PassportModule } from '@nestjs/passport';
+import { JwtStrategy } from './strategy/localstrategy';
 
 @Module({
   
@@ -12,13 +15,14 @@ import { User, UserSchema } from 'src/user/models/users.models';
       AuthController
   ],
   imports: [
+    PassportModule,
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     JwtModule.register({
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '5d' }
     })],
   providers: [
-    AuthService  
+    AuthService , JwtStrategy
   ],
   exports: [],
 })
