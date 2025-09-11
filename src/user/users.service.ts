@@ -3,10 +3,12 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserDocument } from './models/users.models';
 import { CreateUserDto } from './dto/users.dto';
+import { AuthService } from 'src/auth/auth.service';
 
 @Injectable()
 export class UsersService {
   constructor(
+    private readonly authService: AuthService, // Injeta o AuthService
     @InjectModel(User.name) private userModel: Model<UserDocument>,
   ) {}
 
@@ -27,7 +29,17 @@ export class UsersService {
 
   // Cria um novo usuário
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const createdUser = new this.userModel(createUserDto);
+    // Hasheia a senha usando AuthService
+    const { hashedpassword, salt } = this.authService.hasher(createUserDto.password, '');
+    
+    // Substitui a senha original pelo hash e adiciona o salt
+    const userData = {
+      ...createUserDto,
+      password: hashedpassword,
+      salt: salt,
+    };
+
+    const createdUser = new this.userModel(userData);
     return createdUser.save();
   }
 

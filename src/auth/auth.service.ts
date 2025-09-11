@@ -7,10 +7,14 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { JwtService } from '@nestjs/jwt';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { User, UserDocument } from 'src/user/models/users.models';
 
 @Injectable()
 export class AuthService {
   constructor(
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
     private readonly jwtService: JwtService,
   ) {}
 
@@ -41,37 +45,32 @@ export class AuthService {
   }
   
 
+ async loginInJob(username: string, password: string) {
+  // Busca o usuário pelo username
+  const user = await this.userModel.findOne({ username }).exec();
 
-  async loginInJob(username: string, password: string) {
-    // const user = await this.prismaService.users_jobhunter.findFirst({
-    //   where: {
-    //     username: username,
-    //   },
-    // });
-
-    // if (!user)
-    //   throw new HttpException(
-    //     'Invald username or password',
-    //     HttpStatus.UNAUTHORIZED
-    //   );
-
-    // const hash = this.hasher(password, user.salt);
-
-    // if (hash.hashedpassword != user.hashed)
-    //   throw new HttpException(
-    //     'Invalid username or password',
-    //     HttpStatus.UNAUTHORIZED
-    //   );
-
-    // const acess_token: string = await this.jwtService.signAsync({
-    //   username: user.username,
-    //   name: user.name,
-    //   id: user.id,
-    //   email: user.email,
-    //   permission: user.permission,
-    //   isAdmin: user.is_admin,
-    // });
-
-    // return acess_token;
+  if (!user) {
+    throw new HttpException(
+      'Usuário ou senha inválidos',
+      HttpStatus.UNAUTHORIZED
+    );
   }
+
+  // Recalcula o hash usando a senha enviada e o salt do banco
+  const hash = this.hasher(password, user.salt);
+
+  // Compara o hash gerado com o hash armazenado
+  if (hash.hashedpassword !== user.password) {
+    throw new HttpException(
+      'Usuário ou senha inválidos',
+      HttpStatus.UNAUTHORIZED
+    );
+  }
+
+  // Gera o JWT
+  const accessToken: string = await this.jwtService.signAsync(user.toJSON());
+
+  return { accessToken };
+}
+
 }
