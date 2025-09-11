@@ -23,6 +23,14 @@ export class CarsService {
     return this.carModel.findById(id).exec();
   }
 
+    async filter(filters: any): Promise<Car[]> {
+    
+    const query = Object.fromEntries(
+      Object.entries(filters).filter(([_, v]) => v !== undefined && v !== null && v !== '')
+    );
+
+    return this.carModel.find(query).exec();
+  }
 
   async remove(id: string): Promise<CarDocument | null> {
     return this.carModel.findByIdAndDelete(id).exec();

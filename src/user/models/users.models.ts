@@ -7,6 +7,12 @@ export type UserDocument = User & Document;
 export class User {
   @Prop({ required: true })
   nome: string;
+
+  @Prop({ required: true, unique: true })
+  username: string;
+  
+  @Prop({ required: true })
+  password: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsInt, Min } from 'class-validator';
+
 import { Document } from 'mongoose';
 
 export type CarDocument = Car & Document;
@@ -26,31 +26,10 @@ export class Car {
   @ApiProperty()
   @Prop({ required: true })
   potencia_do_motor: number;
+
+  located_at?: Date;
+  locate_by?: string;
 }
 
-
-export class CreateCarDto {
-  @ApiProperty()
-  @IsString()
-  nome: string;
-
-  @ApiProperty()
-  @IsString()
-  tipo_modelo: string;
-
-  @ApiProperty()
-  @IsInt()
-  ano: number;
-
-  @ApiProperty()
-  @IsInt()
-  numero_de_lugares: number;
-
-  @ApiProperty()
-  @IsInt()
-  potencia_do_motor: number;
-
-  url: string
-}
 
 export const CarSchema = SchemaFactory.createForClass(Car);

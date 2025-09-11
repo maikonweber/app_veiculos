@@ -1,28 +1,43 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsInt, Min, Max } from 'class-validator';
+import { 
+  IsString, 
+  IsInt, 
+  IsNotEmpty, 
+  Min, 
+  Max, 
+  IsUrl 
+} from 'class-validator';
 
 export class CreateCarDto {
-  @ApiProperty()
+  @ApiProperty({ example: 'Fusca' })
   @IsString()
+  @IsNotEmpty({ message: 'O nome não pode ser vazio' })
   nome: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'Sedan' })
   @IsString()
+  @IsNotEmpty({ message: 'O tipo do modelo não pode ser vazio' })
   tipo_modelo: string;
 
-  @ApiProperty()
+  @ApiProperty({ example: 1980 })
   @IsInt()
+  @Min(1886, { message: 'Ano deve ser maior ou igual a 1886' }) // primeiro carro
+  @Max(new Date().getFullYear() + 1, { message: 'Ano não pode ser maior que o próximo ano' })
   ano: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 5 })
   @IsInt()
+  @Min(1, { message: 'Número de lugares deve ser pelo menos 1' })
+  @Max(50, { message: 'Número de lugares não pode ser maior que 50' })
   numero_de_lugares: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 120 })
   @IsInt()
+  @Min(1, { message: 'Potência do motor deve ser maior que 0' })
   potencia_do_motor: number;
 
-  @ApiProperty()
+  @ApiProperty({ example: 'https://exemplo.com/imagem.jpg' })
   @IsString()
-  url: string
+  @IsUrl({}, { message: 'A URL deve ser válida' })
+  url: string;
 }

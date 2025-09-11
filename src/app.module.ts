@@ -4,9 +4,11 @@ import { AppService } from './app.service';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CarsModule } from './cars/cars.module';
+import { UsersModule } from './user/users.module';
 
 @Module({
   imports: [
+    UsersModule,
     CarsModule,
     ConfigModule.forRoot({ isGlobal: true }), // Carrega .env
     MongooseModule.forRootAsync({
