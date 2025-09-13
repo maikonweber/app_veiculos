@@ -29,6 +29,14 @@ export class CarsController {
     return this.carsService.reserveCar(reserverCarDto, req.user._id);
   }
 
+  @ApiOperation({ summary: 'Fazer realease deste carro para usuario no JWT' })
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Post('reserve')
+  async realeaseCardDTO(@Body() reserverCarDto: ReserveCarDto, @Request() req: any): Promise<Car> {
+    return this.carsService.releaseReservedCar(reserverCarDto, req.user.nome);
+  }
+
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Lista todos os carros' })
