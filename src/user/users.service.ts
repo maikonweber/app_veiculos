@@ -4,10 +4,12 @@ import { Model } from 'mongoose';
 import { User, UserDocument } from './models/users.models';
 import { CreateUserDto } from './dto/users.dto';
 import { AuthService } from 'src/auth/auth.service';
+import { CarsService } from 'src/cars/cars.service';
 
 @Injectable()
 export class UsersService {
   constructor(
+    private readonly carsService: CarsService, // Injeta o AuthService
     private readonly authService: AuthService, // Injeta o AuthService
     @InjectModel(User.name) private userModel: Model<UserDocument>,
   ) {}
@@ -55,4 +57,17 @@ export class UsersService {
     }
     return user;
   }
-}
+
+  async findUserAndReturnAllInformation(id: string): Promise<User> {
+    const user = await this.userModel.findById(id).exec();
+    if (!user) {
+      throw new NotFoundException(`Usuário com ID ${id} não encontrado`);
+    }
+    
+    // Trazer todos carros reservados por este usuário
+    const cars = await this.carsService.findByUserId(id);
+    const userObj = user.toObject();
+    userObj['reservedCars'] = cars;
+    return userObj;
+    }
+  }

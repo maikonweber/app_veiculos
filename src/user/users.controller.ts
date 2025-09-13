@@ -8,7 +8,11 @@ import { JwtAuthGuard } from 'src/auth/guard/LocalGuard';
 @ApiTags('users')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: 
+    UsersService
+    
+  ) {}
   
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -24,7 +28,8 @@ export class UsersController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Busca o usuário autenticado' })
   async findOne(@Request() req: any) {
-    console.log(req)
+    const { name, createAt} = req.user;
+ 
     return req.user;
   }
 

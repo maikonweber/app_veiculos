@@ -9,6 +9,11 @@ import {
 } from 'class-validator';
 
 export class ReserveCarDto {
+  @ApiProperty({ example: 'carro123' })
+  @IsString()
+  @IsNotEmpty({ message: 'O ID do carro não pode ser vazio' })
+  carId: string;
+
   @ApiProperty({ example: '2024-12-31' })
   @IsString()
   @IsNotEmpty({ message: 'A data de início não pode ser vazia' })

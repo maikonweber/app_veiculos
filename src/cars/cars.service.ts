@@ -26,13 +26,28 @@ export class CarsService {
   return this.carModel.find({ reservedBy: userId }).exec();
   }
 
-async reserveCarDto(reserveCarDto: any, userId: string): Promise<CarDocument> {
-  // Verifique se o usuário já possui uma reserva ativa
+async reserveCar(reserveCarDto: any, userId: string): Promise<CarDocument> {
+  console.log('User ID:', userId);
+
+
   const existingReservation = await this.carModel.findOne({ reservedBy: userId }).exec();
+  console.log('Existing Reservation:', existingReservation);  
   if (existingReservation) {
     throw new Error('Usuário já possui uma reserva ativa. Só é permitido alugar 1 carro por vez.');
   }
 
+  // Verifique se o carro existe e se não pertence a usuario e tambem se não esta reservado
+  const car = await this.carModel.findById(reserveCarDto.carId).exec();
+  if (!car) {
+    throw new Error('Carro não encontrado');
+  }
+  if (car.cretedBy?.toString() === userId) {
+    throw new Error('Você não pode reservar seu próprio carro');
+  }
+  if (car.reservedBy) {
+    throw new Error('Carro já está reservado por outro usuário');
+  }
+  
   // Cria a reserva e associa ao usuário
   const reservedCar = new this.carModel({
     ...reserveCarDto,
@@ -62,7 +77,7 @@ async releaseReservedCar(userId: string, carId: string): Promise<CarDocument> {
   
 
 async create(createCarDto: CreateCarDto, user: any): Promise<CarDocument> {
-    createCarDto.createdBy = user._id;
+    createCarDto.createdBy = user;
     const car = new this.carModel(createCarDto, );
     return car.save();
   }
@@ -82,6 +97,10 @@ async create(createCarDto: CreateCarDto, user: any): Promise<CarDocument> {
     );
 
     return this.carModel.find(query).exec();
+  }
+
+  async findByUserId(userId: string): Promise<CarDocument[]> {
+    return this.carModel.find({ createdBy: userId }).exec();
   }
 
   async remove(id: string): Promise<CarDocument | null> {
