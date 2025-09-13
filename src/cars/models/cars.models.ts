@@ -27,12 +27,12 @@ export class Car {
 
   @Prop({ type: String, default: null }) 
   reservedBy?: string | null;
+  
+  @Prop()
+  located_end: string;
 
- @Prop({ required: true })
-  located_at?: Date;
-
-  @Prop({ required: true })
-  located_end?: Date; 
+  @Prop()
+  located_at: string;
 }
 
 

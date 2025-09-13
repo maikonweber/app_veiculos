@@ -13,16 +13,6 @@ export class ReserveCarDto {
   @IsString()
   @IsNotEmpty({ message: 'O ID do carro não pode ser vazio' })
   carId: string;
-
-  @ApiProperty({ example: '2024-12-31' })
-  @IsString()
-  @IsNotEmpty({ message: 'A data de início não pode ser vazia' })
-  startDate: string;
-
-  @ApiProperty({ example: '2025-01-07' })
-  @IsString()
-  @IsNotEmpty({ message: 'A data de término não pode ser vazia' })
-  endDate: string;
 }
 
 export class CreateCarDto {
