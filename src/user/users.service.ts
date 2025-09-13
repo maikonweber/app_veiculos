@@ -58,6 +58,23 @@ export class UsersService {
     return user;
   }
 
+  async updateUser(userId: string, updateUserDto: UpdateUserDto): Promise<User> {
+    const user = await this.userModel.findById(userId);
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado');
+    }
+
+    // Se senha for fornecida, criptografa
+    if (updateUserDto.password) {
+      const { hashedpassword, salt } = await this.authService.hasher(updateUserDto.password, '');
+      updateUserDto.password = hashedpassword;
+      user.salt = salt;
+    }
+
+    Object.assign(user, updateUserDto);
+    return user.save();
+  }
+
   async findUserAndReturnAllInformation(id: string): Promise<User> {
     const user = await this.userModel.findById(id).exec();
     if (!user) {

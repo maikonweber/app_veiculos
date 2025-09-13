@@ -27,6 +27,52 @@ export class CarsService {
   return this.carModel.find({ reservedBy: userId }).exec();
   }
 
+  async updateModel(carId: string, updateData: any, userId?: string): Promise<CarDocument> {
+  console.log('Atualizando carro ID:', carId, 'com dados:', updateData, 'Usuário:', userId);
+
+  // Busca o carro no banco
+  const car = await this.carModel.findById(carId).exec();
+  if (!car) {
+    throw new NotFoundException('Carro não encontrado');
+  }
+
+  // Se houver userId e updateData contém reservedBy, verifica regras de reserva
+  if (userId && updateData.reservedBy) {
+    // Verifica se o usuário já possui uma reserva ativa
+    const existingReservation = await this.carModel.findOne({ reservedBy: userId }).exec();
+    if (existingReservation) {
+      throw new BadRequestException('Usuário já possui uma reserva ativa. Só é permitido alugar 1 carro por vez.');
+    }
+
+    // Verifica se o carro não pertence ao usuário
+    if (car.cretedBy?.toString() === userId) {
+      throw new BadRequestException('Você não pode reservar seu próprio carro');
+    }
+
+    // Verifica se o carro já está reservado
+    if (car.reservedBy) {
+      throw new BadRequestException('Carro já está reservado por outro usuário');
+    }
+  }
+
+  // Atualiza o carro com os dados fornecidos
+  const updatedCar = await this.carModel.findByIdAndUpdate(
+    carId,
+    updateData,
+    {
+      new: true, // Retorna o documento atualizado
+      runValidators: true, // Executa validações do schema
+    }
+  ).exec();
+
+  if (!updatedCar) {
+    throw new BadRequestException('Erro ao atualizar o carro');
+  }
+
+  return updatedCar;
+}
+
+
 async reserveCar(reserveCarDto: any, userId: string): Promise<CarDocument> { 
   console.log('User ID:', userId); 
 

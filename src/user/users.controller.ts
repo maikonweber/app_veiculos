@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Patch } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Patch, Req } from '@nestjs/common';
 import { ApiTags, ApiQuery, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { CreateUserDto } from './dto/users.dto'; // crie este DTO
+import { CreateUserDto, UpdateUserDto } from './dto/users.dto'; // crie este DTO
 import { UsersService } from './users.service'; // crie o service
 import { Request } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/guard/LocalGuard';
@@ -30,21 +30,23 @@ export class UsersController {
   async findOne(@Request() req: any) {
     const { name, createAt} = req.user;
  
-    return req.user;
+    return {name, createAt};
   }
 
   @Patch()
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Busca o usuário autenticado' })  @ApiOperation({ summary: 'Busca o usuário autenticado e fazer alteração' })
-  async findUserAndChange( req: any) {
-    return req.user;
-  }
+  @ApiOperation({ summary: 'Busca o usuário autenticado e permite alteração' })
+async updateAuthenticatedUser(
+  @Req() req: any,
+  @Body() updateUserDto: UpdateUserDto,
+) {
+  const userId = req.user._id; // ou id dependendo do payload do JWT
+  return this.usersService.updateUser(userId, updateUserDto); 
+}
 
-  
 
   @Post()
-  
   @ApiOperation({ summary: 'Cria um novo usuário' })
   async create(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);

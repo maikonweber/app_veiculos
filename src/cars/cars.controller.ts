@@ -1,8 +1,8 @@
-import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Query, UseGuards, Request, Patch } from '@nestjs/common';
 import { CarsService } from './cars.service';
 import { CreateCarDto, ReserveCarDto } from './dto/cars.dto';
 import { Car } from './models/cars.models';
-import { ApiBearerAuth, ApiOperation, ApiQuery } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from 'src/auth/guard/LocalGuard';
 
 
@@ -60,6 +60,31 @@ export class CarsController {
     console.log(filters);
     return this.carsService.filter(filters);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Atualiza parcialmente um carro pelos campos' })
+  @Patch(':id')
+  @ApiParam({ name: 'id', type: String, description: 'ID do carro a ser atualizado' })
+  @ApiBody({
+    description: 'Campos do carro a serem atualizados',
+    schema: {
+      type: 'object',
+    properties: {
+      nome: { type: 'string', example: 'Novo Nome' },
+      tipo_modelo: { type: 'string', example: 'SUV' },
+      ano: { type: 'number', example: 2023 },
+      numero_de_lugares: { type: 'number', example: 5 },
+      potencia_do_motor: { type: 'number', example: 150 },
+      url: { type: 'string', example: 'http://nova-imagem.com/car.jpg' },
+    },
+  },
+})
+async updatePartial(@Param('id') id: string, @Body() updates: any) {
+  console.log(`Atualizando carro ${id} com:`, updates);
+  return this.carsService.updatePartial(id, updates);
+}
+
   
 
   @Delete(':id')
