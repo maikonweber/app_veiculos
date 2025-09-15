@@ -76,7 +76,6 @@ export class CarsService {
 async reserveCar(reserveCarDto: any, userId: string): Promise<CarDocument> { 
   console.log('User ID:', userId); 
 
-  // Verifica se o usuário já possui uma reserva ativa
   const existingReservation = await this.carModel.findOne({ reservedBy: userId }).exec(); 
   console.log('Existing Reservation:', existingReservation);   
   if (existingReservation) { 

@@ -32,7 +32,7 @@ export class CarsController {
   @ApiOperation({ summary: 'Fazer realease deste carro para usuario no JWT' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @Post('reserve')
+  @Post('release')
   async realeaseCardDTO(@Body() reserverCarDto: ReserveCarDto, @Request() req: any): Promise<Car> {
     return this.carsService.releaseReservedCar(reserverCarDto, req.user.nome);
   }
@@ -82,7 +82,7 @@ export class CarsController {
 })
 async updatePartial(@Param('id') id: string, @Body() updates: any) {
   console.log(`Atualizando carro ${id} com:`, updates);
-  return this.carsService.updatePartial(id, updates);
+  return this.carsService.updateModel(id, updates);
 }
 
   
